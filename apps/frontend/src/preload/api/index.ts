@@ -3,6 +3,7 @@ import { TerminalAPI, createTerminalAPI } from './terminal-api';
 import { TaskAPI, createTaskAPI } from './task-api';
 import { SettingsAPI, createSettingsAPI } from './settings-api';
 import { FileAPI, createFileAPI } from './file-api';
+import { EditorAPI, createEditorAPI } from './modules/editor-api';
 import { AgentAPI, createAgentAPI } from './agent-api';
 import { IdeationAPI, createIdeationAPI } from './modules/ideation-api';
 import { InsightsAPI, createInsightsAPI } from './modules/insights-api';
@@ -14,6 +15,7 @@ export interface ElectronAPI extends
   TaskAPI,
   SettingsAPI,
   FileAPI,
+  EditorAPI,
   AgentAPI,
   IdeationAPI,
   InsightsAPI,
@@ -25,6 +27,7 @@ export const createElectronAPI = (): ElectronAPI => ({
   ...createTaskAPI(),
   ...createSettingsAPI(),
   ...createFileAPI(),
+  ...createEditorAPI(),
   ...createAgentAPI(),
   ...createIdeationAPI(),
   ...createInsightsAPI(),
@@ -38,6 +41,7 @@ export {
   createTaskAPI,
   createSettingsAPI,
   createFileAPI,
+  createEditorAPI,
   createAgentAPI,
   createIdeationAPI,
   createInsightsAPI,
@@ -50,6 +54,7 @@ export type {
   TaskAPI,
   SettingsAPI,
   FileAPI,
+  EditorAPI,
   AgentAPI,
   IdeationAPI,
   InsightsAPI,

@@ -17,6 +17,7 @@ import { registerTerminalHandlers } from './terminal-handlers';
 import { registerAgenteventsHandlers } from './agent-events-handlers';
 import { registerSettingsHandlers } from './settings-handlers';
 import { registerFileHandlers } from './file-handlers';
+import { registerEditorHandlers } from './editor-handlers';
 import { registerRoadmapHandlers } from './roadmap-handlers';
 import { registerContextHandlers } from './context-handlers';
 import { registerEnvHandlers } from './env-handlers';
@@ -65,6 +66,9 @@ export function setupIpcHandlers(
   // File explorer handlers
   registerFileHandlers();
 
+  // Code editor handlers
+  registerEditorHandlers();
+
   // Roadmap handlers
   registerRoadmapHandlers(agentManager, getMainWindow);
 
@@ -109,6 +113,7 @@ export {
   registerAgenteventsHandlers,
   registerSettingsHandlers,
   registerFileHandlers,
+  registerEditorHandlers,
   registerRoadmapHandlers,
   registerContextHandlers,
   registerEnvHandlers,

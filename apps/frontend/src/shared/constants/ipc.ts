@@ -299,5 +299,23 @@ export const IPC_CHANNELS = {
   RELEASE_GET_VERSIONS: 'release:getVersions',
 
   // Release events (main -> renderer)
-  RELEASE_PROGRESS: 'release:progress'
+  RELEASE_PROGRESS: 'release:progress',
+
+  // Code Editor operations
+  EDITOR_READ_FILE: 'editor:readFile',
+  EDITOR_WRITE_FILE: 'editor:writeFile',
+  EDITOR_WATCH_FILE: 'editor:watchFile',
+  EDITOR_UNWATCH_FILE: 'editor:unwatchFile',
+  EDITOR_GET_FILE_INFO: 'editor:getFileInfo',
+  EDITOR_CREATE_FILE: 'editor:createFile',
+  EDITOR_DELETE_FILE: 'editor:deleteFile',
+  EDITOR_RENAME_FILE: 'editor:renameFile',
+
+  // Git operations (for worktree diffs)
+  EDITOR_GET_FILE_DIFF: 'editor:getFileDiff',
+  EDITOR_GET_WORKTREE_FILES: 'editor:getWorktreeFiles',
+
+  // File watching events (main -> renderer)
+  EDITOR_FILE_CHANGED: 'editor:fileChanged',
+  EDITOR_FILE_DELETED: 'editor:fileDeleted'
 } as const;

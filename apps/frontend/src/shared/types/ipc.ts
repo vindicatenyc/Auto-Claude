@@ -89,6 +89,7 @@ import type {
   InsightsStreamChunk,
   InsightsModelConfig
 } from './insights';
+import type { FileInfo } from './editor';
 import type {
   Roadmap,
   RoadmapFeatureStatus,
@@ -536,6 +537,18 @@ export interface ElectronAPI {
 
   // File explorer operations
   listDirectory: (dirPath: string) => Promise<IPCResult<FileNode[]>>;
+
+  // Code Editor operations
+  readFile: (filePath: string, projectPath: string) => Promise<IPCResult<{ content: string; language: string }>>;
+  getFileInfo: (filePath: string, projectPath: string) => Promise<IPCResult<FileInfo>>;
+  writeFile: (filePath: string, content: string, projectPath: string) => Promise<IPCResult<void>>;
+  createFile: (filePath: string, projectPath: string) => Promise<IPCResult<void>>;
+  deleteFile: (filePath: string, projectPath: string) => Promise<IPCResult<void>>;
+  renameFile: (oldPath: string, newPath: string, projectPath: string) => Promise<IPCResult<void>>;
+  watchFile: (filePath: string) => Promise<IPCResult<void>>;
+  unwatchFile: (filePath: string) => Promise<IPCResult<void>>;
+  getFileDiff: (filePath: string, worktreePath: string) => Promise<IPCResult<string>>;
+  getWorktreeFiles: (worktreePath: string) => Promise<IPCResult<string[]>>;
 
   // Git operations
   getGitBranches: (projectPath: string) => Promise<IPCResult<string[]>>;
