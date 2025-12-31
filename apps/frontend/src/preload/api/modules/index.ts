@@ -14,3 +14,4 @@ export * from './github-api';
 export * from './autobuild-api';
 export * from './shell-api';
 export * from './editor-api';
+export * from './code-journey-api';

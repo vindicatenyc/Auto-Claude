@@ -9,7 +9,8 @@ import {
   loadProjectEnvVars,
   loadGlobalSettings,
   isGraphitiEnabled,
-  hasOpenAIKey,
+  hasRequiredEmbedderKey,
+  getEmbedderProvider,
   getGraphitiDatabaseDetails
 } from './utils';
 
@@ -76,7 +77,8 @@ export function buildMemoryStatus(
 
   // Check environment configuration
   const graphitiEnabled = isGraphitiEnabled(projectEnvVars);
-  const hasOpenAI = hasOpenAIKey(projectEnvVars, globalSettings);
+  const hasEmbedderKey = hasRequiredEmbedderKey(projectEnvVars, globalSettings);
+  const embedderProvider = getEmbedderProvider(projectEnvVars);
 
   if (!graphitiEnabled) {
     return {
@@ -86,11 +88,16 @@ export function buildMemoryStatus(
     };
   }
 
-  if (!hasOpenAI) {
+  if (!hasEmbedderKey) {
+    const keyName = embedderProvider === 'google' ? 'GOOGLE_API_KEY' :
+                    embedderProvider === 'anthropic' ? 'ANTHROPIC_API_KEY' :
+                    embedderProvider === 'voyage' ? 'VOYAGE_API_KEY' :
+                    embedderProvider === 'azure' ? 'AZURE_OPENAI_API_KEY' :
+                    'OPENAI_API_KEY';
     return {
       enabled: true,
       available: false,
-      reason: 'OPENAI_API_KEY not set (required for Graphiti embeddings)'
+      reason: `${keyName} not set (required for ${embedderProvider} embeddings)`
     };
   }
 

@@ -91,6 +91,10 @@ import type {
 } from './insights';
 import type { FileInfo } from './editor';
 import type {
+  TokenRefreshEvent,
+  TokenRefreshState
+} from './token-refresh';
+import type {
   Roadmap,
   RoadmapFeatureStatus,
   RoadmapGenerationStatus
@@ -234,6 +238,16 @@ export interface ElectronAPI {
     reason: string;
     usageSnapshot: ClaudeUsageSnapshot;
   }) => void) => () => void;
+
+  // Token Refresh (OAuth token renewal)
+  /** Start token refresh for a profile - spawns `claude setup-token` */
+  startTokenRefresh: (profileId: string) => Promise<IPCResult>;
+  /** Cancel an ongoing token refresh */
+  cancelTokenRefresh: () => Promise<IPCResult>;
+  /** Get current token refresh state */
+  getTokenRefreshStatus: () => Promise<IPCResult<TokenRefreshState>>;
+  /** Listen for token refresh progress events */
+  onTokenRefreshProgress: (callback: (event: TokenRefreshEvent) => void) => () => void;
 
   // App settings
   getSettings: () => Promise<IPCResult<AppSettings>>;

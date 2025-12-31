@@ -103,6 +103,14 @@ export const IPC_CHANNELS = {
   USAGE_REQUEST: 'claude:usageRequest',  // Request current usage snapshot
   PROACTIVE_SWAP_NOTIFICATION: 'claude:proactiveSwapNotification',  // Event: proactive swap occurred
 
+  // Token refresh operations
+  TOKEN_REFRESH_START: 'token:refreshStart',     // Start token refresh for a profile
+  TOKEN_REFRESH_CANCEL: 'token:refreshCancel',   // Cancel in-progress refresh
+  TOKEN_REFRESH_STATUS: 'token:refreshStatus',   // Get current refresh status
+
+  // Token refresh events (main -> renderer)
+  TOKEN_REFRESH_PROGRESS: 'token:refreshProgress',  // Progress/status updates
+
   // Settings
   SETTINGS_GET: 'settings:get',
   SETTINGS_SAVE: 'settings:save',

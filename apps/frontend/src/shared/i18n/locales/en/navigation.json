@@ -14,7 +14,8 @@
     "githubIssues": "GitHub Issues",
     "gitlabIssues": "GitLab Issues",
     "worktrees": "Worktrees",
-    "codeEditor": "Code Editor"
+    "codeEditor": "Code Editor",
+    "codeJourney": "CodeJourney"
   },
   "actions": {
     "settings": "Settings",

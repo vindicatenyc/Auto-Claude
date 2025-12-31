@@ -27,11 +27,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Load .env file from auto-claude/ directory
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
-env_file = Path(__file__).parent.parent / ".env"
-if env_file.exists():
-    load_dotenv(env_file)
+# Load .env from project root (searches upward from current directory)
+load_dotenv(find_dotenv())
 
 # Import from refactored modules
 from ideation import (

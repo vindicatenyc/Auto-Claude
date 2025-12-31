@@ -121,17 +121,75 @@ See [guides/CLI-USAGE.md](guides/CLI-USAGE.md) for complete CLI documentation.
 
 ## Configuration
 
-Create `apps/backend/.env` from the example:
+### Basic Setup
+
+Create a `.env` file at your **project root** (not in `apps/backend/`):
 
 ```bash
-cp apps/backend/.env.example apps/backend/.env
+cp .env.example .env
 ```
 
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `CLAUDE_CODE_OAUTH_TOKEN` | Yes | OAuth token from `claude setup-token` |
-| `GRAPHITI_ENABLED` | No | Enable Memory Layer for cross-session context |
 | `AUTO_BUILD_MODEL` | No | Override the default Claude model |
+
+### Memory Layer (Graphiti)
+
+Auto-Claude includes an optional graph-based memory system that enables agents to remember patterns, insights, and context across sessions.
+
+**Important:** Graphiti configuration is **per-project**. Each project you want to use with Graphiti needs its own `.env` file.
+
+#### Enabling Graphiti for a Project
+
+1. Create a `.env` file in the project root:
+   ```bash
+   # In your project directory (e.g., ~/my-app/)
+   touch .env
+   ```
+
+2. Add Graphiti configuration:
+   ```bash
+   # Enable Graphiti
+   GRAPHITI_ENABLED=true
+
+   # Choose your LLM provider (google, openai, anthropic, azure, ollama)
+   GRAPHITI_LLM_PROVIDER=google
+   GOOGLE_API_KEY=your-api-key-here
+
+   # Choose your embedder provider (google, openai, voyage, azure, ollama)
+   GRAPHITI_EMBEDDER_PROVIDER=google
+   ```
+
+3. Restart Auto-Claude to pick up the new configuration
+
+#### Provider Options
+
+| Provider | LLM | Embeddings | Required Variables |
+|----------|-----|------------|-------------------|
+| **Google AI** | ✅ | ✅ | `GOOGLE_API_KEY` |
+| **OpenAI** | ✅ | ✅ | `OPENAI_API_KEY` |
+| **Anthropic** | ✅ | ❌ | `ANTHROPIC_API_KEY` |
+| **Azure OpenAI** | ✅ | ✅ | `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT` |
+| **Ollama** | ✅ | ✅ | `OLLAMA_BASE_URL` (default: `http://localhost:11434`) |
+| **Voyage AI** | ❌ | ✅ | `VOYAGE_API_KEY` |
+
+#### Verification
+
+After restarting Auto-Claude:
+1. Open your project in the app
+2. Navigate to the **Memories** tab
+3. Check **Graph Memory Status**:
+   - ✅ **Connected** (green) = Graphiti is working
+   - ⚠️ **Not Available** (gray) = Missing `.env` or invalid configuration
+
+#### Why Per-Project?
+
+This design allows:
+- Different projects to use different API providers
+- Isolated secrets (API keys don't leak across projects)
+- Independent enable/disable per project
+- Multiple team members with different configurations
 
 ---
 

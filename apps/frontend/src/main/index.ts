@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { app, BrowserWindow, shell, nativeImage } from 'electron';
 import { join } from 'path';
 import { existsSync, readFileSync } from 'fs';

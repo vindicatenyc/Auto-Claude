@@ -35,6 +35,7 @@ credentials/
 .project
 .classpath
 .settings/
+*.code-workspace
 
 # ===========================
 # Logs

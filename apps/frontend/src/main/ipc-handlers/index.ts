@@ -29,6 +29,8 @@ import { registerChangelogHandlers } from './changelog-handlers';
 import { registerInsightsHandlers } from './insights-handlers';
 import { registerMemoryHandlers } from './memory-handlers';
 import { registerAppUpdateHandlers } from './app-update-handlers';
+import { registerTokenRefreshHandlers } from './token-refresh-handlers';
+import { registerCodeJourneyHandlers } from './code-journey-handlers';
 import { notificationService } from '../notification-service';
 
 /**
@@ -102,6 +104,12 @@ export function setupIpcHandlers(
   // App auto-update handlers
   registerAppUpdateHandlers();
 
+  // Token refresh handlers (for OAuth token refresh when expired)
+  registerTokenRefreshHandlers(getMainWindow);
+
+  // CodeJourney handlers (for tweet generation and posting)
+  registerCodeJourneyHandlers(getMainWindow);
+
   console.warn('[IPC] All handler modules registered successfully');
 }
 
@@ -124,5 +132,7 @@ export {
   registerChangelogHandlers,
   registerInsightsHandlers,
   registerMemoryHandlers,
-  registerAppUpdateHandlers
+  registerAppUpdateHandlers,
+  registerTokenRefreshHandlers,
+  registerCodeJourneyHandlers
 };

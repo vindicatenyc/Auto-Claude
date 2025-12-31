@@ -25,7 +25,7 @@ except ImportError:
     _HAS_MSVCRT = False
 
 from .boxes import box, divider
-from .capabilities import INTERACTIVE
+from .capabilities import INTERACTIVE, INTERACTIVE_MENUS
 from .colors import bold, highlight, muted
 from .icons import Icons, icon
 
@@ -60,7 +60,7 @@ def _getch() -> str:
             return ""
         return ch.decode("utf-8", errors="replace")
     elif _HAS_TERMIOS:
-        # Unix implementation
+        # Unix implementation with improved terminal state restoration
         fd = sys.stdin.fileno()
         old_settings = termios.tcgetattr(fd)
         try:
@@ -81,7 +81,11 @@ def _getch() -> str:
                         return "LEFT"
             return ch
         finally:
-            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+            # Use TCSAFLUSH to discard pending input for cleaner state restoration
+            termios.tcsetattr(fd, termios.TCSAFLUSH, old_settings)
+            # Explicitly show cursor in case it was hidden
+            sys.stdout.write("\033[?25h")
+            sys.stdout.flush()
     else:
         # No raw input available, raise to trigger fallback
         raise RuntimeError("No raw input method available")
@@ -105,7 +109,7 @@ def select_menu(
     Returns:
         Selected option key, or None if quit
     """
-    if not INTERACTIVE:
+    if not INTERACTIVE_MENUS:
         # Fallback to simple numbered input
         return _fallback_menu(title, options, subtitle, allow_quit)
 
@@ -158,49 +162,66 @@ def select_menu(
         content.append(nav_hint)
 
         print(box(content, style="light", width=70))
+        sys.stdout.flush()
+
+    def cleanup_menu():
+        """Clean up menu area before exiting."""
+        lines_needed = len(options) + 7 + (2 if subtitle else 0)
+        sys.stdout.write(f"\033[{lines_needed}A")  # Move cursor to start of menu
+        sys.stdout.write("\033[J")  # Clear from cursor to end of screen
+        sys.stdout.flush()
 
     # Initial render (add blank lines first)
     lines_needed = len(options) + 7 + (2 if subtitle else 0)
     print("\n" * lines_needed)
     render()
 
-    while True:
-        try:
-            key = _getch()
-        except Exception:
-            # Fallback if getch fails
-            return _fallback_menu(title, options, subtitle, allow_quit)
+    try:
+        while True:
+            try:
+                key = _getch()
+            except Exception:
+                # Fallback if getch fails
+                cleanup_menu()
+                return _fallback_menu(title, options, subtitle, allow_quit)
 
-        if key == "UP" or key == "k":
-            # Find previous valid option
-            current_idx = (
-                valid_options.index(selected) if selected in valid_options else 0
-            )
-            if current_idx > 0:
-                selected = valid_options[current_idx - 1]
-                render()
+            if key == "UP" or key == "k":
+                # Find previous valid option
+                current_idx = (
+                    valid_options.index(selected) if selected in valid_options else 0
+                )
+                if current_idx > 0:
+                    selected = valid_options[current_idx - 1]
+                    render()
 
-        elif key == "DOWN" or key == "j":
-            # Find next valid option
-            current_idx = (
-                valid_options.index(selected) if selected in valid_options else 0
-            )
-            if current_idx < len(valid_options) - 1:
-                selected = valid_options[current_idx + 1]
-                render()
+            elif key == "DOWN" or key == "j":
+                # Find next valid option
+                current_idx = (
+                    valid_options.index(selected) if selected in valid_options else 0
+                )
+                if current_idx < len(valid_options) - 1:
+                    selected = valid_options[current_idx + 1]
+                    render()
 
-        elif key == "\r" or key == "\n":
-            # Enter - select current option
-            return options[selected].key
+            elif key == "\r" or key == "\n":
+                # Enter - select current option
+                cleanup_menu()
+                return options[selected].key
 
-        elif key == "q" and allow_quit:
-            return None
+            elif key == "q" and allow_quit:
+                cleanup_menu()
+                return None
 
-        elif key in "123456789":
-            # Number key - direct selection
-            idx = int(key) - 1
-            if idx < len(options) and not options[idx].disabled:
-                return options[idx].key
+            elif key in "123456789":
+                # Number key - direct selection
+                idx = int(key) - 1
+                if idx < len(options) and not options[idx].disabled:
+                    cleanup_menu()
+                    return options[idx].key
+    except (KeyboardInterrupt, Exception):
+        # Clean up terminal state on any error or interrupt
+        cleanup_menu()
+        raise
 
 
 def _fallback_menu(
@@ -209,30 +230,41 @@ def _fallback_menu(
     subtitle: str = "",
     allow_quit: bool = True,
 ) -> str | None:
-    """Fallback menu using simple numbered input."""
+    """
+    Fallback menu using simple numbered input.
+
+    Enhanced version with better visual hierarchy and clearer options.
+    """
     print()
-    print(divider())
-    print(f"  {title}")
+    print(divider(width=70, style="light"))
+    print(f"  {bold(title)}")
     if subtitle:
-        print(f"  {subtitle}")
-    print(divider())
+        print(f"  {muted(subtitle)}")
+    print(divider(width=70, style="light"))
     print()
 
+    # Show options with better formatting
     for i, opt in enumerate(options, 1):
         opt_icon = icon(opt.icon) + " " if opt.icon else ""
-        status = " (disabled)" if opt.disabled else ""
-        print(f"  [{i}] {opt_icon}{opt.label}{status}")
+        status = muted(" (disabled)") if opt.disabled else ""
+
+        # Primary label
+        print(f"  {bold(f'[{i}]')} {opt_icon}{opt.label}{status}")
+
+        # Description on next line if present
         if opt.description:
-            print(f"      {opt.description}")
+            print(f"      {muted(opt.description)}")
+        print()  # Blank line between options
 
     if allow_quit:
-        print("  [q] Quit")
+        print(f"  {bold('[q]')} {icon(Icons.DOOR)} Quit")
+        print()
 
-    print()
+    print(divider(width=70, style="light"))
 
     while True:
         try:
-            choice = input("Your choice: ").strip().lower()
+            choice = input(f"{icon(Icons.POINTER)} Your choice: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             return None
 
@@ -246,4 +278,4 @@ def _fallback_menu(
         except ValueError:
             pass
 
-        print("Invalid choice, please try again.")
+        print(muted("Invalid choice, please try again."))

@@ -17,6 +17,8 @@ export * from './roadmap';
 export * from './integrations';
 export * from './app-update';
 export * from './editor';
+export * from './token-refresh';
+export * from './code-journey';
 
 // IPC types (must be last to use types from other modules)
 export * from './ipc';

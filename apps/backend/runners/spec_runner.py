@@ -82,14 +82,10 @@ if sys.platform == "win32":
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Load .env file
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
-env_file = Path(__file__).parent.parent / ".env"
-dev_env_file = Path(__file__).parent.parent.parent / "dev" / "auto-claude" / ".env"
-if env_file.exists():
-    load_dotenv(env_file)
-elif dev_env_file.exists():
-    load_dotenv(dev_env_file)
+# Load .env from project root (searches upward from current directory)
+load_dotenv(find_dotenv())
 
 from debug import debug, debug_error, debug_section, debug_success
 from phase_config import resolve_model_id

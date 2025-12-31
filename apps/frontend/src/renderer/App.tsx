@@ -44,11 +44,13 @@ import { GitHubIssues } from './components/GitHubIssues';
 import { Changelog } from './components/Changelog';
 import { Worktrees } from './components/Worktrees';
 import { CodeEditorView } from './components/CodeEditor/CodeEditorView';
+import { CodeJourney } from './components/code-journey/CodeJourney';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { RateLimitModal } from './components/RateLimitModal';
 import { SDKRateLimitModal } from './components/SDKRateLimitModal';
 import { OnboardingWizard } from './components/onboarding';
 import { AppUpdateNotification } from './components/AppUpdateNotification';
+import { StatusBar } from './components/StatusBar';
 import { UsageIndicator } from './components/UsageIndicator';
 import { ProactiveSwapListener } from './components/ProactiveSwapListener';
 import { GitHubSetupModal } from './components/GitHubSetupModal';
@@ -684,6 +686,9 @@ export function App() {
                 {activeView === 'code-editor' && (
                   <CodeEditorView />
                 )}
+                {activeView === 'code-journey' && (activeProjectId || selectedProjectId) && (
+                  <CodeJourney projectId={activeProjectId || selectedProjectId!} />
+                )}
                 {activeView === 'agent-tools' && (
                   <div className="flex h-full items-center justify-center">
                     <div className="text-center">
@@ -706,6 +711,9 @@ export function App() {
               />
             )}
           </main>
+
+          {/* Status Bar - Fixed at bottom */}
+          <StatusBar />
         </div>
 
         {/* Task detail modal */}

@@ -236,6 +236,29 @@ def merge_existing_build(
 
                 if had_conflicts:
                     # Git conflicts were resolved (via AI or lock file exclusion) - changes are already staged
+                    # Now we need to COMMIT them unless no_commit is True
+                    if not no_commit:
+                        # Create the merge commit for the staged changes
+                        info = manager.get_worktree_info(spec_name)
+                        branch_name = info.branch if info else f"auto-claude/{spec_name}"
+                        commit_result = subprocess.run(
+                            [
+                                "git",
+                                "commit",
+                                "-m",
+                                f"auto-claude: Merge {branch_name} (AI-resolved conflicts)",
+                            ],
+                            cwd=project_dir,
+                            capture_output=True,
+                            text=True,
+                        )
+                        if commit_result.returncode != 0:
+                            print_status(
+                                f"Failed to commit merge: {commit_result.stderr}",
+                                "error",
+                            )
+                            return False
+
                     _print_merge_success(
                         no_commit, stats, spec_name=spec_name, keep_worktree=True
                     )
@@ -246,7 +269,7 @@ def merge_existing_build(
 
                     return True
                 else:
-                    # No git conflicts, do standard git merge
+                    # No git conflicts (or analysis_only), do standard git merge
                     success_result = manager.merge_worktree(
                         spec_name, delete_after=False, no_commit=no_commit
                     )
@@ -255,6 +278,10 @@ def merge_existing_build(
                             no_commit, stats, spec_name=spec_name, keep_worktree=True
                         )
                         return True
+                    else:
+                        # Merge failed - don't fall through and try again
+                        print_status("Merge failed - check for conflicts", "error")
+                        return False
             elif smart_result.get("git_conflicts"):
                 # Had git conflicts that AI couldn't fully resolve
                 resolved = smart_result.get("resolved", [])
@@ -503,12 +530,15 @@ def _try_smart_merge_inner(
                 }
 
         # All conflicts can be auto-merged or no conflicts
+        # NOTE: This is analysis only - the actual git merge hasn't happened yet
         print(muted("  All changes compatible, proceeding with merge..."))
         return {
             "success": True,
+            "analysis_only": True,  # Indicates git merge still needs to happen
             "stats": {
                 "files_merged": files_to_merge,
                 "auto_resolved": auto_mergeable,
+                "conflicts_resolved": 0,  # No AI resolution was needed
             },
         }
 

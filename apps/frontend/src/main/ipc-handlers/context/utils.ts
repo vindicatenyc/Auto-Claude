@@ -62,23 +62,33 @@ export function parseEnvFile(envContent: string): EnvironmentVars {
 
 /**
  * Load environment variables from project .env file
+ * Checks multiple locations in order:
+ * 1. autoBuildPath/.env (e.g., .auto-claude/.env)
+ * 2. Project root .env
  */
 export function loadProjectEnvVars(projectPath: string, autoBuildPath?: string): EnvironmentVars {
-  if (!autoBuildPath) {
-    return {};
+  const envPaths = [
+    // Auto-build specific .env
+    autoBuildPath ? path.join(projectPath, autoBuildPath, '.env') : null,
+    // Project root .env
+    path.join(projectPath, '.env')
+  ].filter((p): p is string => p !== null);
+
+  let mergedVars: EnvironmentVars = {};
+
+  // Load from all locations, later entries override earlier ones
+  for (const envPath of envPaths.reverse()) {
+    if (existsSync(envPath)) {
+      try {
+        const envContent = readFileSync(envPath, 'utf-8');
+        mergedVars = { ...mergedVars, ...parseEnvFile(envContent) };
+      } catch {
+        // Continue to next file
+      }
+    }
   }
 
-  const projectEnvPath = path.join(projectPath, autoBuildPath, '.env');
-  if (!existsSync(projectEnvPath)) {
-    return {};
-  }
-
-  try {
-    const envContent = readFileSync(projectEnvPath, 'utf-8');
-    return parseEnvFile(envContent);
-  } catch {
-    return {};
-  }
+  return mergedVars;
 }
 
 /**
@@ -116,6 +126,64 @@ export function hasOpenAIKey(projectEnvVars: EnvironmentVars, globalSettings: Gl
     projectEnvVars['OPENAI_API_KEY'] ||
     globalSettings.globalOpenAIApiKey ||
     process.env.OPENAI_API_KEY
+  );
+}
+
+/**
+ * Check if the required API key is available for the configured Graphiti embedder provider
+ * Supports: OpenAI, Google AI, Anthropic, Voyage AI, Azure OpenAI, Ollama
+ */
+export function hasRequiredEmbedderKey(projectEnvVars: EnvironmentVars, globalSettings: GlobalSettings): boolean {
+  const embedderProvider = (
+    projectEnvVars['GRAPHITI_EMBEDDER_PROVIDER'] ||
+    process.env.GRAPHITI_EMBEDDER_PROVIDER ||
+    'openai'
+  ).toLowerCase();
+
+  switch (embedderProvider) {
+    case 'openai':
+      return !!(
+        projectEnvVars['OPENAI_API_KEY'] ||
+        globalSettings.globalOpenAIApiKey ||
+        process.env.OPENAI_API_KEY
+      );
+    case 'google':
+      return !!(
+        projectEnvVars['GOOGLE_API_KEY'] ||
+        process.env.GOOGLE_API_KEY
+      );
+    case 'anthropic':
+      return !!(
+        projectEnvVars['ANTHROPIC_API_KEY'] ||
+        process.env.ANTHROPIC_API_KEY
+      );
+    case 'voyage':
+      return !!(
+        projectEnvVars['VOYAGE_API_KEY'] ||
+        process.env.VOYAGE_API_KEY
+      );
+    case 'azure':
+      return !!(
+        (projectEnvVars['AZURE_OPENAI_API_KEY'] || process.env.AZURE_OPENAI_API_KEY) &&
+        (projectEnvVars['AZURE_OPENAI_ENDPOINT'] || process.env.AZURE_OPENAI_ENDPOINT)
+      );
+    case 'ollama':
+      // Ollama doesn't require an API key, just needs to be running
+      return true;
+    default:
+      // For unknown providers, check if any common API key is available
+      return hasOpenAIKey(projectEnvVars, globalSettings);
+  }
+}
+
+/**
+ * Get the configured embedder provider name for display
+ */
+export function getEmbedderProvider(projectEnvVars: EnvironmentVars): string {
+  return (
+    projectEnvVars['GRAPHITI_EMBEDDER_PROVIDER'] ||
+    process.env.GRAPHITI_EMBEDDER_PROVIDER ||
+    'openai'
   );
 }
 
