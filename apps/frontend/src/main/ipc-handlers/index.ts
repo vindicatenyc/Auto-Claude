@@ -17,6 +17,7 @@ import { registerTerminalHandlers } from './terminal-handlers';
 import { registerAgenteventsHandlers } from './agent-events-handlers';
 import { registerSettingsHandlers } from './settings-handlers';
 import { registerFileHandlers } from './file-handlers';
+import { registerEditorHandlers } from './editor-handlers';
 import { registerRoadmapHandlers } from './roadmap-handlers';
 import { registerContextHandlers } from './context-handlers';
 import { registerEnvHandlers } from './env-handlers';
@@ -30,6 +31,8 @@ import { registerInsightsHandlers } from './insights-handlers';
 import { registerMemoryHandlers } from './memory-handlers';
 import { registerAppUpdateHandlers } from './app-update-handlers';
 import { registerDebugHandlers } from './debug-handlers';
+import { registerTokenRefreshHandlers } from './token-refresh-handlers';
+import { registerCodeJourneyHandlers } from './code-journey-handlers';
 import { notificationService } from '../notification-service';
 
 /**
@@ -66,6 +69,9 @@ export function setupIpcHandlers(
 
   // File explorer handlers
   registerFileHandlers();
+
+  // Code editor handlers
+  registerEditorHandlers();
 
   // Roadmap handlers
   registerRoadmapHandlers(agentManager, getMainWindow);
@@ -106,6 +112,12 @@ export function setupIpcHandlers(
   // Debug handlers (logs, debug info, etc.)
   registerDebugHandlers();
 
+  // Token refresh handlers (for OAuth token refresh when expired)
+  registerTokenRefreshHandlers(getMainWindow);
+
+  // CodeJourney handlers (for tweet generation and posting)
+  registerCodeJourneyHandlers(getMainWindow);
+
   console.warn('[IPC] All handler modules registered successfully');
 }
 
@@ -117,6 +129,7 @@ export {
   registerAgenteventsHandlers,
   registerSettingsHandlers,
   registerFileHandlers,
+  registerEditorHandlers,
   registerRoadmapHandlers,
   registerContextHandlers,
   registerEnvHandlers,
@@ -129,5 +142,7 @@ export {
   registerInsightsHandlers,
   registerMemoryHandlers,
   registerAppUpdateHandlers,
-  registerDebugHandlers
+  registerDebugHandlers,
+  registerTokenRefreshHandlers,
+  registerCodeJourneyHandlers
 };

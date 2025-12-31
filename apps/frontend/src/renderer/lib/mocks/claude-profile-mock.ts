@@ -68,5 +68,19 @@ export const claudeProfileMock = {
 
   onUsageUpdated: () => () => {},
 
-  onProactiveSwapNotification: () => () => {}
+  onProactiveSwapNotification: () => () => {},
+
+  // Token Refresh
+  startTokenRefresh: async () => ({ success: true }),
+
+  cancelTokenRefresh: async () => ({ success: true }),
+
+  getTokenRefreshStatus: async () => ({
+    success: true,
+    data: {
+      isRefreshing: false
+    }
+  }),
+
+  onTokenRefreshProgress: () => () => {}
 };

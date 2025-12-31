@@ -10,6 +10,7 @@ import type {
   TaskMetadata,
   Task
 } from '../../shared/types';
+import { useStatusStore } from './status-store';
 
 interface ToolUsage {
   name: string;
@@ -355,6 +356,11 @@ export function setupInsightsListeners(): () => void {
               phase: 'streaming',
               message: 'Receiving response...'
             });
+            // Detect OAuth/401 errors in streamed text content
+            // The Python script outputs API errors as regular text, not error events
+            if (/401|authentication_error|OAuth token has expired|unauthorized/i.test(chunk.content)) {
+              useStatusStore.getState().setAuthStatus('needs-auth', 'Token expired - Click to refresh');
+            }
           }
           break;
         case 'tool_start':
@@ -397,6 +403,10 @@ export function setupInsightsListeners(): () => void {
             phase: 'error',
             error: chunk.error
           });
+          // Detect OAuth/401 errors and update status bar
+          if (chunk.error && /401|authentication_error|OAuth token has expired|unauthorized/i.test(chunk.error)) {
+            useStatusStore.getState().setAuthStatus('needs-auth', 'Token expired - Click to refresh');
+          }
           break;
       }
     }
@@ -413,6 +423,12 @@ export function setupInsightsListeners(): () => void {
       phase: 'error',
       error
     });
+
+    // Detect OAuth/401 errors and update status bar
+    const isOAuthError = /401|authentication_error|OAuth token has expired|unauthorized/i.test(error);
+    if (isOAuthError) {
+      useStatusStore.getState().setAuthStatus('needs-auth', 'Token expired - Click to refresh');
+    }
   });
 
   // Return cleanup function

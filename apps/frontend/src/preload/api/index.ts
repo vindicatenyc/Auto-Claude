@@ -3,6 +3,7 @@ import { TerminalAPI, createTerminalAPI } from './terminal-api';
 import { TaskAPI, createTaskAPI } from './task-api';
 import { SettingsAPI, createSettingsAPI } from './settings-api';
 import { FileAPI, createFileAPI } from './file-api';
+import { EditorAPI, createEditorAPI } from './modules/editor-api';
 import { AgentAPI, createAgentAPI } from './agent-api';
 import { IdeationAPI, createIdeationAPI } from './modules/ideation-api';
 import { InsightsAPI, createInsightsAPI } from './modules/insights-api';
@@ -10,6 +11,8 @@ import { AppUpdateAPI, createAppUpdateAPI } from './app-update-api';
 import { GitHubAPI, createGitHubAPI } from './modules/github-api';
 import { GitLabAPI, createGitLabAPI } from './modules/gitlab-api';
 import { DebugAPI, createDebugAPI } from './modules/debug-api';
+import { TokenRefreshAPI, createTokenRefreshAPI } from './token-refresh-api';
+import { CodeJourneyAPI, createCodeJourneyAPI } from './modules/code-journey-api';
 
 export interface ElectronAPI extends
   ProjectAPI,
@@ -17,12 +20,15 @@ export interface ElectronAPI extends
   TaskAPI,
   SettingsAPI,
   FileAPI,
+  EditorAPI,
   AgentAPI,
   IdeationAPI,
   InsightsAPI,
   AppUpdateAPI,
   GitLabAPI,
-  DebugAPI {
+  DebugAPI,
+  TokenRefreshAPI,
+  CodeJourneyAPI {
   github: GitHubAPI;
 }
 
@@ -32,12 +38,15 @@ export const createElectronAPI = (): ElectronAPI => ({
   ...createTaskAPI(),
   ...createSettingsAPI(),
   ...createFileAPI(),
+  ...createEditorAPI(),
   ...createAgentAPI(),
   ...createIdeationAPI(),
   ...createInsightsAPI(),
   ...createAppUpdateAPI(),
   ...createGitLabAPI(),
   ...createDebugAPI(),
+  ...createTokenRefreshAPI(),
+  ...createCodeJourneyAPI(),
   github: createGitHubAPI()
 });
 
@@ -48,13 +57,16 @@ export {
   createTaskAPI,
   createSettingsAPI,
   createFileAPI,
+  createEditorAPI,
   createAgentAPI,
   createIdeationAPI,
   createInsightsAPI,
   createAppUpdateAPI,
   createGitHubAPI,
   createGitLabAPI,
-  createDebugAPI
+  createDebugAPI,
+  createTokenRefreshAPI,
+  createCodeJourneyAPI
 };
 
 export type {
@@ -63,11 +75,14 @@ export type {
   TaskAPI,
   SettingsAPI,
   FileAPI,
+  EditorAPI,
   AgentAPI,
   IdeationAPI,
   InsightsAPI,
   AppUpdateAPI,
   GitHubAPI,
   GitLabAPI,
-  DebugAPI
+  DebugAPI,
+  TokenRefreshAPI,
+  CodeJourneyAPI
 };

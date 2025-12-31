@@ -90,6 +90,11 @@ import type {
   InsightsStreamChunk,
   InsightsModelConfig
 } from './insights';
+import type { FileInfo } from './editor';
+import type {
+  TokenRefreshEvent,
+  TokenRefreshState
+} from './token-refresh';
 import type {
   Roadmap,
   RoadmapFeatureStatus,
@@ -249,6 +254,16 @@ export interface ElectronAPI {
     reason: string;
     usageSnapshot: ClaudeUsageSnapshot;
   }) => void) => () => void;
+
+  // Token Refresh (OAuth token renewal)
+  /** Start token refresh for a profile - spawns `claude setup-token` */
+  startTokenRefresh: (profileId: string) => Promise<IPCResult>;
+  /** Cancel an ongoing token refresh */
+  cancelTokenRefresh: () => Promise<IPCResult>;
+  /** Get current token refresh state */
+  getTokenRefreshStatus: () => Promise<IPCResult<TokenRefreshState>>;
+  /** Listen for token refresh progress events */
+  onTokenRefreshProgress: (callback: (event: TokenRefreshEvent) => void) => () => void;
 
   // App settings
   getSettings: () => Promise<IPCResult<AppSettings>>;
@@ -661,6 +676,18 @@ export interface ElectronAPI {
   // File explorer operations
   listDirectory: (dirPath: string) => Promise<IPCResult<FileNode[]>>;
   readFile: (filePath: string) => Promise<IPCResult<string>>;
+
+  // Code Editor operations
+  readFile: (filePath: string, projectPath: string) => Promise<IPCResult<{ content: string; language: string }>>;
+  getFileInfo: (filePath: string, projectPath: string) => Promise<IPCResult<FileInfo>>;
+  writeFile: (filePath: string, content: string, projectPath: string) => Promise<IPCResult<void>>;
+  createFile: (filePath: string, projectPath: string) => Promise<IPCResult<void>>;
+  deleteFile: (filePath: string, projectPath: string) => Promise<IPCResult<void>>;
+  renameFile: (oldPath: string, newPath: string, projectPath: string) => Promise<IPCResult<void>>;
+  watchFile: (filePath: string) => Promise<IPCResult<void>>;
+  unwatchFile: (filePath: string) => Promise<IPCResult<void>>;
+  getFileDiff: (filePath: string, worktreePath: string) => Promise<IPCResult<string>>;
+  getWorktreeFiles: (worktreePath: string) => Promise<IPCResult<string[]>>;
 
   // Git operations
   getGitBranches: (projectPath: string) => Promise<IPCResult<string[]>>;

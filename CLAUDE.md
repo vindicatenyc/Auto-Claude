@@ -54,11 +54,11 @@ npm run install:all
 cd apps/backend && uv venv && uv pip install -r requirements.txt
 
 # Frontend (from apps/frontend/)
-cd apps/frontend && npm install
+cd apps/frontend && pnpm install
 
 # Set up OAuth token
 claude setup-token
-# Add to apps/backend/.env: CLAUDE_CODE_OAUTH_TOKEN=your-token
+# Add to .env at project root: CLAUDE_CODE_OAUTH_TOKEN=your-token
 ```
 
 ### Creating and Running Specs
@@ -125,6 +125,27 @@ apps/backend/.venv/bin/pytest tests/ -m "not slow"
 
 # Or from root
 npm run test:backend
+```
+
+### Linting
+```bash
+# Backend (Python)
+ruff check apps/backend/
+ruff format apps/backend/
+
+# Frontend (TypeScript/React)
+cd apps/frontend && pnpm lint
+cd apps/frontend && pnpm lint:fix
+cd apps/frontend && pnpm typecheck
+```
+
+### Building
+```bash
+npm run build              # Build frontend
+npm run package            # Package for current platform
+npm run package:mac        # Package for macOS
+npm run package:win        # Package for Windows
+npm run package:linux      # Package for Linux
 ```
 
 ### Spec Validation

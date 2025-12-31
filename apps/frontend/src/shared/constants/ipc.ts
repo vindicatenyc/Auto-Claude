@@ -106,6 +106,14 @@ export const IPC_CHANNELS = {
   USAGE_REQUEST: 'claude:usageRequest',  // Request current usage snapshot
   PROACTIVE_SWAP_NOTIFICATION: 'claude:proactiveSwapNotification',  // Event: proactive swap occurred
 
+  // Token refresh operations
+  TOKEN_REFRESH_START: 'token:refreshStart',     // Start token refresh for a profile
+  TOKEN_REFRESH_CANCEL: 'token:refreshCancel',   // Cancel in-progress refresh
+  TOKEN_REFRESH_STATUS: 'token:refreshStatus',   // Get current refresh status
+
+  // Token refresh events (main -> renderer)
+  TOKEN_REFRESH_PROGRESS: 'token:refreshProgress',  // Progress/status updates
+
   // Settings
   SETTINGS_GET: 'settings:get',
   SETTINGS_SAVE: 'settings:save',
@@ -459,10 +467,29 @@ export const IPC_CHANNELS = {
   // Release events (main -> renderer)
   RELEASE_PROGRESS: 'release:progress',
 
+
   // Debug operations
   DEBUG_GET_INFO: 'debug:getInfo',
   DEBUG_OPEN_LOGS_FOLDER: 'debug:openLogsFolder',
   DEBUG_COPY_DEBUG_INFO: 'debug:copyDebugInfo',
   DEBUG_GET_RECENT_ERRORS: 'debug:getRecentErrors',
-  DEBUG_LIST_LOG_FILES: 'debug:listLogFiles'
+  DEBUG_LIST_LOG_FILES: 'debug:listLogFiles',
+
+  // Code Editor operations
+  EDITOR_READ_FILE: 'editor:readFile',
+  EDITOR_WRITE_FILE: 'editor:writeFile',
+  EDITOR_WATCH_FILE: 'editor:watchFile',
+  EDITOR_UNWATCH_FILE: 'editor:unwatchFile',
+  EDITOR_GET_FILE_INFO: 'editor:getFileInfo',
+  EDITOR_CREATE_FILE: 'editor:createFile',
+  EDITOR_DELETE_FILE: 'editor:deleteFile',
+  EDITOR_RENAME_FILE: 'editor:renameFile',
+
+  // Git operations (for worktree diffs)
+  EDITOR_GET_FILE_DIFF: 'editor:getFileDiff',
+  EDITOR_GET_WORKTREE_FILES: 'editor:getWorktreeFiles',
+
+  // File watching events (main -> renderer)
+  EDITOR_FILE_CHANGED: 'editor:fileChanged',
+  EDITOR_FILE_DELETED: 'editor:fileDeleted'
 } as const;

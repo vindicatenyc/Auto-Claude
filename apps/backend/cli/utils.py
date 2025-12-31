@@ -15,7 +15,7 @@ if str(_PARENT_DIR) not in sys.path:
     sys.path.insert(0, str(_PARENT_DIR))
 
 from core.auth import get_auth_token, get_auth_token_source
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 from graphiti_config import get_graphiti_status
 from linear_integration import LinearManager
 from linear_updater import is_linear_enabled
@@ -43,13 +43,8 @@ def setup_environment() -> Path:
     script_dir = Path(__file__).parent.parent.resolve()
     sys.path.insert(0, str(script_dir))
 
-    # Load .env file - check both auto-claude/ and dev/auto-claude/ locations
-    env_file = script_dir / ".env"
-    dev_env_file = script_dir.parent / "dev" / "auto-claude" / ".env"
-    if env_file.exists():
-        load_dotenv(env_file)
-    elif dev_env_file.exists():
-        load_dotenv(dev_env_file)
+    # Load .env file from project root (searches upward from current directory)
+    load_dotenv(find_dotenv())
 
     return script_dir
 

@@ -10,6 +10,8 @@ import {
   loadGlobalSettings,
   isGraphitiEnabled,
   validateEmbeddingConfiguration,
+  hasRequiredEmbedderKey,
+  getEmbedderProvider,
   getGraphitiDatabaseDetails
 } from './utils';
 

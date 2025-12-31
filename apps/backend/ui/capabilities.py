@@ -98,8 +98,50 @@ def supports_interactive() -> bool:
     return hasattr(sys.stdin, "isatty") and sys.stdin.isatty()
 
 
+def supports_interactive_menus() -> bool:
+    """
+    Check if terminal supports interactive menus with cursor movement.
+
+    Can be disabled via:
+    - AUTO_CLAUDE_SIMPLE_MENUS=true (force simple mode)
+    - ENABLE_FANCY_UI=false (disables all fancy UI)
+
+    Auto-detects problematic terminals:
+    - CI environments (GitHub Actions, GitLab CI, etc.)
+    - Dumb terminals (TERM=dumb, TERM=emacs, etc.)
+    """
+    if not _is_fancy_ui_enabled():
+        return False
+
+    # Explicit override to use simple menus
+    simple = os.environ.get("AUTO_CLAUDE_SIMPLE_MENUS", "false").lower()
+    if simple in ("true", "1", "yes", "on"):
+        return False
+
+    # Auto-detect problematic terminals
+    term = os.environ.get("TERM", "")
+    if term in ("dumb", "emacs", "unknown"):
+        return False
+
+    # Check if we're in a CI environment
+    ci_indicators = [
+        "CI",
+        "GITHUB_ACTIONS",
+        "GITLAB_CI",
+        "JENKINS_HOME",
+        "CIRCLECI",
+        "TRAVIS",
+        "BUILDKITE",
+    ]
+    if any(os.environ.get(var) for var in ci_indicators):
+        return False
+
+    return supports_interactive()
+
+
 # Cache capability checks
 FANCY_UI = _is_fancy_ui_enabled()
 UNICODE = supports_unicode()
 COLOR = supports_color()
 INTERACTIVE = supports_interactive()
+INTERACTIVE_MENUS = supports_interactive_menus()

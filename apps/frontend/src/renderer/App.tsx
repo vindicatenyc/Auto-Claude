@@ -42,11 +42,15 @@ import { GitLabMergeRequests } from './components/gitlab-merge-requests';
 import { Changelog } from './components/Changelog';
 import { Worktrees } from './components/Worktrees';
 import { AgentTools } from './components/AgentTools';
+import { CodeEditorView } from './components/CodeEditor/CodeEditorView';
+import { CodeJourney } from './components/code-journey/CodeJourney';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { RateLimitModal } from './components/RateLimitModal';
 import { SDKRateLimitModal } from './components/SDKRateLimitModal';
 import { OnboardingWizard } from './components/onboarding';
 import { AppUpdateNotification } from './components/AppUpdateNotification';
+import { StatusBar } from './components/StatusBar';
+import { UsageIndicator } from './components/UsageIndicator';
 import { ProactiveSwapListener } from './components/ProactiveSwapListener';
 import { GitHubSetupModal } from './components/GitHubSetupModal';
 import { useProjectStore, loadProjects, addProject, initializeProject } from './stores/project-store';
@@ -742,6 +746,12 @@ export function App() {
                 {activeView === 'worktrees' && (activeProjectId || selectedProjectId) && (
                   <Worktrees projectId={activeProjectId || selectedProjectId!} />
                 )}
+                {activeView === 'code-editor' && (
+                  <CodeEditorView />
+                )}
+                {activeView === 'code-journey' && (activeProjectId || selectedProjectId) && (
+                  <CodeJourney projectId={activeProjectId || selectedProjectId!} />
+                )}
                 {activeView === 'agent-tools' && <AgentTools />}
               </>
             ) : (
@@ -755,6 +765,9 @@ export function App() {
               />
             )}
           </main>
+
+          {/* Status Bar - Fixed at bottom */}
+          <StatusBar />
         </div>
 
         {/* Task detail modal */}

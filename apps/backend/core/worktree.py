@@ -417,13 +417,50 @@ class WorktreeManager:
         else:
             print(f"Merging {info.branch} into {self.base_branch}...")
 
+        # Check if the spec branch needs to be rebased onto the base branch
+        # This handles the case where other branches were merged into base since this branch was created
+        behind_result = self._run_git(
+            ["rev-list", "--count", f"{info.branch}..{self.base_branch}"]
+        )
+        commits_behind = 0
+        if behind_result.returncode == 0 and behind_result.stdout.strip():
+            try:
+                commits_behind = int(behind_result.stdout.strip())
+            except ValueError:
+                commits_behind = 0
+
+        if commits_behind > 0:
+            print(
+                f"Branch {info.branch} is {commits_behind} commit(s) behind {self.base_branch}, rebasing first..."
+            )
+
+            # Rebase the spec branch onto the base branch (done in the worktree)
+            worktree_path = self.get_worktree_path(spec_name)
+            rebase_result = self._run_git(
+                ["rebase", self.base_branch], cwd=worktree_path
+            )
+
+            if rebase_result.returncode != 0:
+                # Rebase failed - abort and report
+                print("Rebase conflict! Aborting rebase...")
+                self._run_git(["rebase", "--abort"], cwd=worktree_path)
+                print(
+                    f"Error: Could not automatically rebase {info.branch} onto {self.base_branch}"
+                )
+                print(
+                    "Please resolve conflicts manually in the worktree, then try merging again."
+                )
+                return False
+
+            print(f"Successfully rebased {info.branch} onto {self.base_branch}")
+
         # Switch to base branch in main project
         result = self._run_git(["checkout", self.base_branch])
         if result.returncode != 0:
             print(f"Error: Could not checkout base branch: {result.stderr}")
             return False
 
-        # Merge the spec branch
+        # Merge the spec branch (now rebased if it was behind)
         merge_args = ["merge", "--no-ff", info.branch]
         if no_commit:
             # --no-commit stages the merge but doesn't create the commit
@@ -437,6 +474,23 @@ class WorktreeManager:
             print("Merge conflict! Aborting merge...")
             self._run_git(["merge", "--abort"])
             return False
+
+        # Verify merge actually happened - check for unresolved conflicts
+        verify_result = self._run_git(["status", "--porcelain"])
+        status_output = verify_result.stdout.strip() if verify_result.stdout else ""
+
+        # Check for unmerged conflicts (UU=both modified, AA=both added, etc.)
+        conflict_prefixes = ('UU', 'AA', 'DD', 'AU', 'UA', 'DU', 'UD')
+        if any(line[:2] in conflict_prefixes for line in status_output.split('\n') if len(line) >= 2):
+            print("Merge has unresolved conflicts - aborting")
+            self._run_git(["merge", "--abort"])
+            return False
+
+        # Check if merge made any changes (not just "Already up to date")
+        if "Already up to date" in result.stdout or "Already up-to-date" in result.stdout:
+            print(f"No changes to merge - {info.branch} is already merged into {self.base_branch}")
+            # This is not a failure, just nothing to do
+            return True
 
         if no_commit:
             # Unstage any files that are gitignored in the main branch
