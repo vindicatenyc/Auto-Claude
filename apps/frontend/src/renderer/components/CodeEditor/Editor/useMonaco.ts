@@ -25,6 +25,16 @@ export function useMonaco(options: UseMonacoOptions) {
   useEffect(() => {
     if (!containerRef.current) return;
 
+    // Configure Monaco to use web workers with blob URLs
+    // This must be set before creating the editor
+    (window as any).MonacoEnvironment = {
+      getWorkerUrl: (_moduleId: string, label: string) => {
+        // For now, return empty to disable workers (Phase 1 doesn't need them)
+        // Phase 2 will implement proper worker URLs for better performance
+        return 'data:text/javascript;charset=utf-8,%0A';
+      }
+    };
+
     // Create editor instance
     const editor = monaco.editor.create(containerRef.current, {
       value: options.value,
