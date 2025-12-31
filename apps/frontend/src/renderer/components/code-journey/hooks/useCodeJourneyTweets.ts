@@ -259,7 +259,7 @@ export const useCodeJourneyTweets = (projectId: string) => {
         return newTweet;
       } catch (error) {
         console.error('[CodeJourney] Error regenerating tweet:', error);
-        setError(`Failed to regenerate tweet: ${error.message}`);
+        setError(`Failed to regenerate tweet: ${error instanceof Error ? error.message : String(error)}`);
         return null;
       }
     },
